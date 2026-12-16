@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceFlow – Organizer Dashboard</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/admin.css">
+<script type="module" src="/admin.js"></script>
+</head>
+<body>
+<section id="gate" hidden>
+  <div class="poster">
+    <div class="brand"><img src="/logo.svg" alt="">SpaceFlow</div>
+    <div class="constellation" aria-hidden="true">
+      <svg id="arena" viewBox="0 0 560 440"></svg>
+    </div>
+    <div class="posterTitle"><span>SPACEFLOW &nbsp; / &nbsp; ADMIN</span><h2>Manage shows and seating</h2></div>
+  </div>
+  <form id="access">
+    <div class="brand"><img src="/logo.svg" alt="">SpaceFlow</div>
+    <h1>Organizer sign-in</h1>
+    <p>Sign in with your concert organizer account.</p>
+    <label>Username<input name="login" required maxlength="32" autocomplete="username" placeholder="Enter your username"></label>
+    <label>Password<span class="pass"><input name="password" required type="password" autocomplete="current-password" maxlength="128" placeholder="Enter your password"><button id="reveal" type="button" aria-label="Show password" aria-pressed="false"><i data-icon="eye"></i></button></span></label>
+    <p id="accessError" class="error" role="alert" hidden></p>
+    <button class="primary login" type="submit">Sign in<i data-icon="arrow-right"></i></button>
+    <a class="back" href="/"><i data-icon="arrow-left"></i>Back to seat selection</a>
+  </form>
+</section>
+<div id="panel" hidden>
+  <aside>
+    <div class="brand"><img src="/logo.svg" alt="">SpaceFlow</div>
+    <span class="sideLabel">Organizer</span>
+    <nav aria-label="Organizer navigation">
+      <button data-page="overview"><i data-icon="layout-grid"></i>Overview</button>
+      <button data-page="events"><i data-icon="calendar-days"></i><span id="eventNav">Shows</span></button>
+      <button data-page="list"><i data-icon="clipboard-list"></i>Bookings</button>
+    </nav>
+    <div class="who"><span class="avatar" id="initial"></span><div><strong id="identity"></strong><small id="role"></small></div>
+    <button id="logout" aria-label="Sign out" title="Sign out"><i data-icon="log-out"></i></button></div>
+  </aside>
+  <main>
+    <header><h1 id="heading">Overview</h1><span class="sync" id="sync" role="status">Syncing</span><a href="/" target="_blank" rel="noopener">View site<i data-icon="arrow-right"></i></a></header>
+    <div class="content">
+      <div id="selected">
+        <div class="titleBlock">
+          <button id="choose" title="Switch shows" aria-label="Switch shows"><span id="title"></span><i data-icon="chevron-down"></i></button>
+          <span id="status" class="label"></span>
+          <div id="meta"></div>
+        </div>
+        <div class="actions">
+          <button class="outline" id="toggle"></button>
+          <button class="primary create"><i data-icon="plus"></i><span>Add show</span></button>
+        </div>
+      </div>
+      <div id="overview">
+        <div class="stats" id="metrics"></div>
+        <div class="dashboard">
+          <section class="card plan">
+            <div class="bar"><h2>Seat map</h2><div class="legend"><span>Available</span><span>Held</span><span>Booked</span></div></div>
+            <div class="floor"><div class="target" id="target"></div><div id="map" role="group" aria-label="Seating chart"></div></div>
+            <div class="help"><i data-icon="mouse-pointer-click"></i>Select a seat for details</div>
+          </section>
+          <section class="card roster">
+            <div class="bar"><h2>Bookings <span id="total"></span></h2><button class="link" id="all">View all<i data-icon="chevron-right"></i></button></div>
+            <div id="preview"></div>
+            <button class="outline export"><i data-icon="download"></i>Export CSV</button>
+          </section>
+        </div>
+      </div>
+      <section id="events" class="card" hidden>
+        <div class="bar"><h2 id="allEvents"></h2><button class="primary create"><i data-icon="plus"></i><span>Add show</span></button></div>
+        <div id="eventList"></div>
+      </section>
+      <section id="list" class="card" hidden>
+        <div class="bar"><label class="search"><i data-icon="search"></i><input id="filter" type="search" aria-label="Search bookings"></label><button class="outline export"><i data-icon="download"></i>Export CSV</button></div>
+        <div id="matches"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<dialog id="dialog" aria-labelledby="modalTitle"><div class="bar"><h2 id="modalTitle"></h2><button id="close" aria-label="Close"><i data-icon="x"></i></button></div><div id="body"></div><p class="error" id="issue" role="alert" hidden></p></dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

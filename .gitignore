@@ -1,0 +1,10 @@
+/data/
+/spaceflow
+/seat-server
+/libbooking.so
+/node_modules/
+.DS_Store
+
+*.log
+.env*
+*.sqlite3*

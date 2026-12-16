@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceFlow | Concert seating</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div class="shell nav">
+<a href="/" class="brand" aria-label="SpaceFlow home"><img src="/logo.svg" alt="" width="34" height="34">SpaceFlow</a>
+
+<div class="usernav"><button id="orders"><i data-icon="ticket"></i>My bookings<span id="badge" hidden></span></button><div class="line"></div><button id="profile" aria-label="Account and sign-in"><span id="avatar">G</span><span id="userName">Guest</span><i data-icon="chevron-down"></i></button></div>
+</div></header>
+<main class="shell">
+<section class="banner" aria-labelledby="title">
+<canvas id="cover" aria-hidden="true" width="2360" height="320"></canvas>
+<div class="intro">
+<h1 id="title">ORBIT Interstellar</h1>
+<div class="metadata"><button id="chooseDate" aria-label="Choose a show"><i data-icon="calendar-days"></i><span id="date">Loading shows…</span><i data-icon="chevron-down"></i></button><span id="place"><i data-icon="map-pin"></i><span id="venueName"></span></span></div>
+</div>
+</section>
+<div class="layout">
+<section class="card plan">
+<div class="toolbar"><div class="heading"><h2 id="mapTitle">Select seats</h2><span id="live" role="status">Connecting</span></div>
+<div class="tools">
+<div id="quantity"><button id="minus" aria-label="Remove a ticket"><i data-icon="minus"></i></button><span id="count">1 seat</span><button id="plus" aria-label="Add a ticket"><i data-icon="plus"></i></button></div>
+<button id="recommend" class="soft"><i data-icon="sparkles"></i><span>Find seats</span></button>
+</div></div>
+<div id="message" role="status" hidden></div>
+<div class="map-body">
+<div id="stage"><svg viewBox="0 0 480 48" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="stageFill" x2="0" y2="1"><stop stop-color="#e3e7f5"/><stop offset="1" stop-color="#f8f9fe"/></linearGradient></defs><path d="M3 18 Q240 -13 477 18 L450 48 Q240 29 30 48Z" fill="url(#stageFill)"/><path d="M3 18 Q240 -13 477 18" stroke="#a0aacb" fill="none" stroke-width="3" stroke-linecap="round"/></svg><span>Stage</span></div>
+<div id="grid" role="group" aria-label="Seat map"></div>
+<div id="legend"></div>
+</div>
+</section>
+<section class="card detail">
+<div class="viewer" id="viewer">
+<canvas id="camera" width="1040" height="600" aria-label="3D seat view" role="img"></canvas>
+<div class="viewerNav"><span><i data-icon="rotate-3d"></i>3D seat view</span><button id="expand" aria-label="Expand view"><i data-icon="maximize-2"></i></button></div>
+<div id="cameraNote" hidden></div>
+<div class="look" id="look" hidden><button id="prev" aria-label="Previous seat"><i data-icon="chevron-left"></i></button><span id="viewLabel"></span><button id="next" aria-label="Next seat"><i data-icon="chevron-right"></i></button></div>
+</div>
+<div class="summary" id="summary"></div>
+</section>
+</div>
+<footer><span id="hint"></span><span>SpaceFlow &nbsp; · &nbsp; <a href="/admin" class="admin-link" target="_blank" rel="noopener">Organizer portal ↗</a></span></footer>
+</main>
+<div id="dock" hidden><div><strong id="mobileTitle"></strong><span id="mobileTotal"></span></div><button class="primary" id="mobileReserve"></button></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

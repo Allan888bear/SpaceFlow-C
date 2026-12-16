@@ -1,0 +1,1 @@
+{"name":"spaceflow-local","version":"2.0.0","private":true,"scripts":{"build":"esbuild scene.js --bundle --minify --format=esm --outfile=web/scene.js && cp node_modules/three/LICENSE web/three-LICENSE.txt"},"devDependencies":{"esbuild":"0.25.10","lucide-static":"^0.468.0","three":"0.180.0"},"type":"module"}
