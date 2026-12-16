@@ -1,47 +1,75 @@
-# SpaceFlow 2.0 · Ubuntu C 版
+# SpaceFlow 2.0
 
-英文演唱會選位網站。主要程式是 [main.c](core/main.c)，網頁服務與訂位服務都是 C 執行檔。課堂報告請看 [四人上台導讀](Presentation.md)。
+[繁體中文](README.zh-TW.md) · [Four-person presentation guide](Presentation.md) · [Download source code](https://github.com/Allan888bear/SpaceFlow-C/archive/refs/heads/main.zip)
 
-## Ubuntu 24.04 快速啟動
+SpaceFlow is a concert seat booking system written in C for Ubuntu. Fans can preview the view from a seat in 3D, find adjacent seats within a budget, and hold a pair for 90 seconds. Organizers can add shows, pause new holds, and export confirmed bookings to CSV.
 
-解壓縮後，在放有 Makefile 的資料夾開啟終端機。第一次安裝編譯工具、C 函式庫和測試工具。
+**What happens when 32 fans try to hold seat A2 at once?** Run `make test` to see how the server handles competing requests. Each of ten rounds checks that exactly one client gets A2 and the other 31 receive a suggestion for A1.
+
+## Run on Ubuntu 24.04
+
+Download and extract the source code, then open a terminal in the folder containing the Makefile. Install the dependencies once.
 
 ```bash
 sudo apt update
 sudo apt install build-essential libmicrohttpd-dev libjson-c-dev libsqlite3-dev libssl-dev curl jq
-make
-make demo
-make test
 make run
 ```
 
-之後只要在專案目錄執行 `make run`。用同一台 Ubuntu 的瀏覽器開啟下列頁面。展示完按 Ctrl+C。若在虛擬機裡執行，優先使用虛擬機內的瀏覽器，或將主機的連接埠轉送至虛擬機的 127.0.0.1 同一埠號。
+Open both pages in a browser on the same machine. If Ubuntu runs in a virtual machine, use the browser inside the VM or forward the port to its loopback interface.
 
-| 頁面 | 登入方式 |
-|---|---|
-| [Concert seating](http://127.0.0.1:8787/) | 訪客可直接選位，也能註冊會員 |
-| [Organizer dashboard](http://127.0.0.1:8787/admin) | 展示帳號 `organizer`，密碼 `Show-2027` |
+| Page | How to sign in |
+| --- | --- |
+| [Concert seating](http://127.0.0.1:8787/) | Continue as a guest or register a member account. |
+| [Organizer dashboard](http://127.0.0.1:8787/admin) | Use the demo username `organizer` and password `Show-2027`. |
 
-本機限定。僅使用示範身分，不處理付款或出票。預設埠被占用時，執行 `SPACEFLOW_PORT=8890 ./spaceflow`，再開終端機印出的網址。網站與測試都不需要 Python。一般展示不需 Node.js 或 npm。
+Press **Ctrl+C** to stop both processes. If port 8787 is busy, run `SPACEFLOW_PORT=8890 ./spaceflow` after building and use the URLs printed in the terminal.
 
-## 檔案與執行流程
+This local classroom demo uses a shared organizer account. Use sample data only. It does not process payments or issue tickets. The web assets are bundled, so the standard build, demo, and tests need neither Python nor Node.js.
+
+## Try a booking
+
+1. Select the January 16 performance of **ORBIT Interstellar** on both pages.
+2. On the booking page, preview A2. Increase the quantity to two and choose A1. Both A1 and A2 should be selected.
+3. Click **Hold seats**. The dashboard counts both seats as held. Click **Confirm booking** to move them into the booked count.
+4. Cancel the reservation under **My bookings**. Both seats become available again.
+
+## How a request reaches the database
 
 ```text
-Browser  →  HTTP  →  spaceflow  →  TCP  →  seat-server  →  libbooking.so
-                        │                                       │
-                        └────────────── SQLite ─────────────────┘
+Browser ──HTTP──▶ spaceflow ──TCP──▶ seat-server ──▶ libbooking.so
+                      │                                   │
+                      └────────────── SQLite ─────────────┘
 ```
 
-- [main.c](core/main.c) 用 pipe、fork、dup2、execl 啟動子行程。主執行緒透過 sigwait 等待訊號，結束時送 SIGTERM 並用 waitpid 回收子行程。Linux 的 PR_SET_PDEATHSIG 處理父行程意外結束。
-- [http.c](core/http.c) 用 libmicrohttpd 提供靜態檔案和 JSON API。[api.c](core/api.c) 做權限分流並把保留、確認、取消轉為 TCP 命令。
-- [auth.c](core/auth.c) 用 OpenSSL 處理密碼雜湊和登入憑證。[store.c](core/store.c) 用 json-c 與 SQLite 初始化場次、查詢座位、管理場次。場次與帳號請求直接由父行程存取資料庫。
-- [server.c](core/server.c) 的 8 個 pthread 各自接受連線。[booking.c](core/booking.c) 編成共享函式庫，處理連座交易、限額和衝突。SQLite 的交易控制寫入次序。
-- web/ 是英文前後台。瀏覽器用 JavaScript、Three.js 顯示座位和 3D 視角，使用 AHP 與 TOPSIS 排序推薦。預先打包的網頁資源可離線使用。
+| Component | Responsibility |
+| --- | --- |
+| [main.c](core/main.c) | Launches the child process with `fork` and `execl`. Reads its TCP port through a pipe and handles shutdown with `sigwait`, `kill`, and `waitpid`. |
+| [http.c](core/http.c) and [api.c](core/api.c) | Serve the website with libmicrohttpd, check incoming requests, and send hold, confirm, and cancel commands over TCP. |
+| [auth.c](core/auth.c) and [store.c](core/store.c) | Handle password hashing and sessions with OpenSSL, read JSON with json-c, and manage shows and seat data in SQLite. |
+| [server.c](core/server.c) and [booking.c](core/booking.c) | Eight POSIX worker threads accept connections. The shared library checks limits and commits a group of seats together or rolls back the entire request. |
+| [Web interface](web/) | JavaScript and Three.js render seat previews. The [ranking code](web/seats.js) uses AHP to derive preference weights and TOPSIS to rank eligible seats. |
 
-## 資料與測試
+## Commands and data
 
-- `make demo` 將兩位觀眾先後要求同一席、取消與再保留的結果印在終端機。
-- `make test` 先驗證十輪、每輪 32 個 TCP 用戶端同搶 A2，再用 Bash、curl、jq 測 HTTP 權限、跨走道連座、逾時、取消及重啟復原。兩個指令均建立獨立的暫存資料庫。
-- 正常啟動會建立 data/bookings.sqlite3。每場 96 席，每人最多兩席，預設保留 90 秒。環境變數 SPACEFLOW_DATA 可切換資料夾，SPACEFLOW_TTL 只影響新建場次。範例場次只在資料庫空白時由 catalog.json 建立。
-- `make clean` 只移除兩個執行檔及共享函式庫。壓縮檔不含舊帳號、預約或預先編譯的二進位檔。
-- 選用開發工具：修改根目錄 scene.js 後，執行 `npm ci --ignore-scripts && npm run build` 重建 3D 畫面。額外的 `node tests/rank.mjs` 可檢查推薦算法。瀏覽器驗收需要 Chrome 和 Playwright，以 `SPACEFLOW_DATA="$(mktemp -d)" SPACEFLOW_PORT=8876 ./spaceflow` 在另一個終端機啟動新資料庫，再執行 `node tests/browser.cjs`。這項測試會實際建立場次和預約。
+| Command | What it does |
+| --- | --- |
+| `make` | Builds `spaceflow`, `seat-server`, and `libbooking.so`. |
+| `make run` | Builds and starts the site with a persistent database. |
+| `make demo` | Runs a repeatable sequence in which Alice holds A2, Ben gets an alternative, Alice cancels, and Ben tries again. |
+| `make test` | Runs the concurrent booking test and HTTP checks for permissions, seat pairs, expiry, cancellation, and recovery after restart. |
+| `make clean` | Removes the two executables and the shared library. Keeps the database. |
+
+The demo and tests use temporary databases. Normal runs store bookings in `data/bookings.sqlite3`. A fresh database starts with two shows from [catalog.json](catalog.json), each with 96 seats and a two-seat limit per user. Set `SPACEFLOW_DATA` to choose another data directory. Set `SPACEFLOW_TTL` in seconds to change the hold duration for newly created shows.
+
+## Optional frontend development
+
+With Node.js and npm installed, run `npm ci --ignore-scripts && npm run build` after editing [scene.js](scene.js). The build produces `web/scene.js`. Run `node tests/rank.mjs` to check the recommendation algorithms.
+
+The browser test requires Chrome and Playwright. It creates real bookings in the selected database, so start a separate instance in one terminal.
+
+```bash
+SPACEFLOW_DATA="$(mktemp -d)" SPACEFLOW_PORT=8876 ./spaceflow
+```
+
+In another terminal, run `node tests/browser.cjs` from the project directory.
